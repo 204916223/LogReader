@@ -1,0 +1,89 @@
+{
+  "name": "reader",
+  "displayName": "Reader",
+  "description": "A VS Code reader for large logs and structured files with filtering, search, and pinning.",
+  "version": "0.0.1",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:reader.openFile",
+    "onCommand:logReader.openFile"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "reader.openFile",
+        "title": "Reader: Open File",
+        "category": "Reader"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "reader.openFile",
+          "when": "resourceScheme == file",
+          "group": "navigation@8"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "reader.openFile",
+          "when": "resourceScheme == file",
+          "group": "navigation@8"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Reader",
+      "properties": {
+        "logReader.maxRows": {
+          "type": "number",
+          "default": 200000,
+          "minimum": 1000,
+          "description": "Maximum number of matching lines to send to the Reader view.",
+          "markdownDeprecationMessage": "Use `reader.maxRows` instead."
+        },
+        "logReader.readChunkSize": {
+          "type": "number",
+          "default": 1048576,
+          "minimum": 65536,
+          "description": "File stream chunk size in bytes.",
+          "markdownDeprecationMessage": "Use `reader.readChunkSize` instead."
+        },
+        "reader.maxRows": {
+          "type": "number",
+          "default": 200000,
+          "minimum": 1000,
+          "description": "Maximum number of matching rows to send to the Reader view."
+        },
+        "reader.readChunkSize": {
+          "type": "number",
+          "default": 1048576,
+          "minimum": 65536,
+          "description": "File stream chunk size in bytes."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "dev:link": "sh ./scripts/install-local-dev.sh",
+    "dev:refresh": "npm run compile",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "@types/vscode": "^1.95.0",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "read-excel-file": "^9.0.6"
+  }
+}
