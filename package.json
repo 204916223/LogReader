@@ -11,15 +11,62 @@
     "Other"
   ],
   "activationEvents": [
+    "onStartupFinished",
+    "workspaceContains:.reader.json",
+    "onCustomEditor:reader.readerEditor",
+    "onCommand:reader.formatJsonString",
     "onCommand:reader.openFile",
     "onCommand:logReader.openFile"
   ],
   "main": "./dist/extension.js",
   "contributes": {
+    "configurationDefaults": {
+      "workbench.editorAssociations": {
+        "*.xlsx": "reader.readerEditor",
+        "*.xls": "reader.readerEditor"
+      }
+    },
+    "customEditors": [
+      {
+        "viewType": "reader.readerEditor",
+        "displayName": "Reader",
+        "selector": [
+          {
+            "filenamePattern": "*.log"
+          },
+          {
+            "filenamePattern": "*.txt"
+          },
+          {
+            "filenamePattern": "*.csv"
+          },
+          {
+            "filenamePattern": "*.tsv"
+          },
+          {
+            "filenamePattern": "*.xlsx"
+          },
+          {
+            "filenamePattern": "*.xls"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
     "commands": [
       {
         "command": "reader.openFile",
         "title": "Reader: Open File",
+        "category": "Reader"
+      },
+      {
+        "command": "reader.applyEditorConfig",
+        "title": "Reader: Apply Editor Config",
+        "category": "Reader"
+      },
+      {
+        "command": "reader.formatJsonString",
+        "title": "Reader: Format JSON String",
         "category": "Reader"
       }
     ],
@@ -35,6 +82,12 @@
         {
           "command": "reader.openFile",
           "when": "resourceScheme == file",
+          "group": "navigation@8"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "reader.formatJsonString",
           "group": "navigation@8"
         }
       ]
@@ -67,6 +120,124 @@
           "default": 1048576,
           "minimum": 65536,
           "description": "File stream chunk size in bytes."
+        },
+        "reader.toolMode": {
+          "type": "string",
+          "default": "read",
+          "enum": [
+            "read",
+            "edit"
+          ],
+          "enumDescriptions": [
+            "Read-only mode.",
+            "Allow editing rendered log text inside the Reader view."
+          ],
+          "description": "Default interaction mode for the Reader view."
+        },
+        "reader.jsonViewMode": {
+          "type": "string",
+          "default": "modal",
+          "enum": [
+            "modal",
+            "side"
+          ],
+          "enumDescriptions": [
+            "Show formatted JSON in a modal dialog.",
+            "Show formatted JSON in a right-side panel."
+          ],
+          "description": "How Reader displays formatted JSON fragments from log rows."
+        },
+        "reader.foldedSearchMode": {
+          "type": "string",
+          "default": "block",
+          "enum": [
+            "skip",
+            "expand",
+            "block"
+          ],
+          "enumDescriptions": [
+            "Skip collapsed log content while searching.",
+            "Search every hit inside collapsed log content, temporarily expanding the folded block for the active hit.",
+            "Search collapsed log content as one block-level hit without expanding it."
+          ],
+          "description": "How Reader handles search hits inside folded XML or same-source log blocks."
+        },
+        "reader.sourceInfoMode": {
+          "type": "string",
+          "default": "show",
+          "enum": [
+            "show",
+            "hide"
+          ],
+          "enumDescriptions": [
+            "Show source markers such as (main.cpp:59 main) in log rows.",
+            "Hide source markers from log rows and show them at the top of the row context menu."
+          ],
+          "description": "Whether Reader shows parsed source markers in log row content by default."
+        },
+        "reader.mergeSameSourceThreshold": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "Fold consecutive log rows with the same source suffix, such as (task_handler.h:361), when the consecutive count reaches this value. Set 0 to disable."
+        },
+        "reader.logFontSize": {
+          "type": "number",
+          "default": 13,
+          "minimum": 10,
+          "maximum": 28,
+          "description": "Font size used for log, text, and table rows in the Reader view."
+        },
+        "reader.wrapLines": {
+          "type": "boolean",
+          "default": false,
+          "description": "Wrap long log and text lines instead of using horizontal scrolling."
+        },
+        "reader.color.info": {
+          "type": "string",
+          "default": "text",
+          "enum": [
+            "none",
+            "text",
+            "row"
+          ],
+          "enumDescriptions": [
+            "Do not highlight INFO lines.",
+            "Highlight only the level text for INFO lines.",
+            "Highlight the full row for INFO lines."
+          ],
+          "description": "Color emphasis style for INFO log lines."
+        },
+        "reader.color.warning": {
+          "type": "string",
+          "default": "text",
+          "enum": [
+            "none",
+            "text",
+            "row"
+          ],
+          "enumDescriptions": [
+            "Do not highlight WARNING/WARN lines.",
+            "Highlight only the level text for WARNING/WARN lines.",
+            "Highlight the full row for WARNING/WARN lines."
+          ],
+          "description": "Color emphasis style for WARNING and WARN log lines."
+        },
+        "reader.color.error": {
+          "type": "string",
+          "default": "text",
+          "enum": [
+            "none",
+            "text",
+            "row"
+          ],
+          "enumDescriptions": [
+            "Do not highlight ERROR/FATAL lines.",
+            "Highlight only the level text for ERROR/FATAL lines.",
+            "Highlight the full row for ERROR/FATAL lines."
+          ],
+          "description": "Color emphasis style for ERROR and FATAL log lines."
         }
       }
     }
@@ -84,6 +255,6 @@
     "typescript": "^5.7.2"
   },
   "dependencies": {
-    "read-excel-file": "^9.0.6"
+    "exceljs": "^4.4.0"
   }
 }
